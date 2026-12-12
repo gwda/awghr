@@ -237,7 +237,7 @@ def manage_jobs(args, workdir, cache):
             workstate = workstatefile.read_text().strip()
         else:
             workstate = None
-        if workstate == "SUCCESS" and not show_jobs:
+        if workstate == "SUCCESS" and not show_jobs and not modify_jobs:
 
             # Just count number of successful jobs
             use_job_list_file = wflowdir / "all_jobs"

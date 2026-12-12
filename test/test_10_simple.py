@@ -7,6 +7,7 @@
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -222,6 +223,29 @@ try:
     raise AssertionError(msg)
 except WorkflowException:
     pass
+
+logger.info("test force rerunning jobs")
+assert manage_cli("--force-rerun", workdir=w.workdir) == 0
+for jobdir in [Path(line) for line in joblistfile.read_text().split()]:
+    jobstatefile = jobdir / "job_state"
+    assert jobstatefile.is_file()
+    jobstate = jobstatefile.read_text().strip()
+    assert jobstate == "PENDING"
+shutil.rmtree(w.workdir / "outputs")
+with in_directory(w.workdir):
+    subprocess.run(["./submit"], check=True)
+    subprocess.run(
+        [
+            "./wait",
+            "-n",
+            "1",
+        ],
+        check=True,
+    )
+statefile = w.workdir / "workflows" / w.ID / "state"
+assert statefile.is_file()
+state = statefile.read_text().strip()
+assert state == "SUCCESS"
 
 for j in range(2):
     logger.info("test archiving workflow (#%i)", j + 1)
