@@ -128,6 +128,13 @@ script = [
     ["coverage", "report", "--rcfile=test/coverage.cfg", "--data-file=.coverage"],
 ]
 
+[tool.ppqs.scripts.test-batch]
+description = "Run tests on a given batch system"
+script = [
+    ["ppqs", "build"],
+    ["ppqs", "docker", "test", "..."],
+]
+
 [tool.ppqs.scripts.version]
 description = "Print the current package version"
 script = "python -m setuptools_scm"
